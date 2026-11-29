@@ -11,8 +11,9 @@ import * as path from 'path';
 import { getOrgInfo, putSalesforceApi, SF_API_VERSION } from '../api';
 import { UpdatePayload } from '../types';
 import { checkOrgMatch } from '../utils/org-info-storage';
+import { hashModelFolder, recordSyncedHash } from '../utils/model-sync-state';
 
-export async function updateModelCommand(uri: vscode.Uri) {
+export async function updateModelCommand(context: vscode.ExtensionContext, uri: vscode.Uri) {
   let filePath: string;
   
   if (uri) {
@@ -80,6 +81,9 @@ export async function updateModelCommand(uri: vscode.Uri) {
         (payload as Record<string, unknown>)[payloadKey] = entityData.items ?? entityData.groupings ?? entityData;
       }
     }
+    // Hash the files as they were read into the payload, so later edits made while the deploy
+    // prompt is open aren't recorded as deployed.
+    const deployedHash = hashModelFolder(folderPath);
 
     let orgInfo = await getOrgInfo();
 
@@ -130,20 +134,23 @@ export async function updateModelCommand(uri: vscode.Uri) {
         outputChannel.appendLine(`PUT ${instanceUrl}${endpoint}${Object.keys(queryParams).length ? '?' + new URLSearchParams(queryParams).toString() : ''}`);
         
         const result = await putSalesforceApi(instanceUrl, accessToken, endpoint, payload, queryParams);
+        await recordSyncedHash(context, modelApiName, deployedHash);
 
         outputChannel.appendLine(`\n--- API Response ---`);
         outputChannel.appendLine(JSON.stringify(result, null, 2));
-        
-        const showDetails = 'Show Details';
-        const choice = await vscode.window.showInformationMessage(
-          `Model "${modelApiName}" deployed successfully.`,
-          showDetails
-        );
-        if (choice === showDetails) {
-          outputChannel.show();
-        }
       }
     );
+
+    // Shown after withProgress resolves: awaiting it inside the progress callback would keep the
+    // "Deploying..." notification up until the user dismisses this message.
+    const showDetails = 'Show Details';
+    const choice = await vscode.window.showInformationMessage(
+      `Model "${modelApiName}" deployed successfully.`,
+      showDetails
+    );
+    if (choice === showDetails) {
+      outputChannel.show();
+    }
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
     vscode.window.showErrorMessage(`Deploy failed: ${message}`);

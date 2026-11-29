@@ -10,6 +10,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { getOrgInfo, callSalesforceApi, SF_API_VERSION } from '../api';
 import { resolveModelFolder } from '../utils/model-folder';
+import { hashModelFolder, hasLocalChanges, recordSyncedHash } from '../utils/model-sync-state';
 import { writeModelFiles } from '../utils/write-model-files';
 import { sendCommandEvent, sendException } from '../telemetry';
 
@@ -24,9 +25,10 @@ const SEMANTIC_MODELS_FOLDER = 'Semantic Models';
 
 /**
  * If the workspace was launched with a model API name, pull that model from the org into
- * "Semantic Models/<label>" and open its ERD. The org is the source of truth: an existing
- * local copy is overwritten on every launch. Note the env var persists for the life of the
- * workspace, so this also runs on window reloads.
+ * "Semantic Models/<label>" and open its ERD. The org is the source of truth and is pulled on
+ * every launch. The env var persists for the life of the workspace, so this also runs on window
+ * reloads; if the local files were changed since they were last pulled or deployed, the user is
+ * asked before they are overwritten.
  */
 export async function openModelFromLaunchContext(context: vscode.ExtensionContext): Promise<void> {
   const apiName = process.env[LAUNCH_MODEL_ENV_KEY]?.trim();
@@ -44,9 +46,19 @@ export async function openModelFromLaunchContext(context: vscode.ExtensionContex
     const semanticModelsFolder = path.join(workspaceRoot, SEMANTIC_MODELS_FOLDER);
     const existingFolder = findLocalModelFolder(semanticModelsFolder, apiName);
 
-    // Always refresh from the org. An existing local copy is overwritten in place, even if
-    // the org label no longer matches its folder name, so there is never a second folder.
-    await openModel(context, await pullModel(semanticModelsFolder, apiName, existingFolder));
+    // Refresh from the org on every launch, unless the local copy has changed since our last
+    // pull or deploy and the user chooses to keep it.
+    if (existingFolder && hasLocalChanges(context, apiName, existingFolder) && !(await confirmReplace(apiName))) {
+      await openModel(context, existingFolder);
+      sendCommandEvent(EVENT_NAME, startTime);
+      return;
+    }
+
+    // An existing local copy is overwritten in place, even if the org label no longer matches
+    // its folder name, so there is never a second folder.
+    const modelFolderPath = await pullModel(semanticModelsFolder, apiName, existingFolder);
+    await recordSyncedHash(context, apiName, hashModelFolder(modelFolderPath));
+    await openModel(context, modelFolderPath);
     sendCommandEvent(EVENT_NAME, startTime);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
@@ -85,6 +97,17 @@ async function openModel(context: vscode.ExtensionContext, modelFolderPath: stri
   const modelJsonUri = vscode.Uri.file(path.join(modelFolderPath, 'model.json'));
   await vscode.commands.executeCommand('revealInExplorer', modelJsonUri);
   await vscode.commands.executeCommand('semanticLayer.visualizeLocalERDV2', modelJsonUri);
+}
+
+async function confirmReplace(apiName: string): Promise<boolean> {
+  const replace = 'Replace with Org Version';
+  const choice = await vscode.window.showWarningMessage(
+    `You have local changes to semantic model "${apiName}" that are not deployed. Replace them with the org version?`,
+    { modal: true, detail: 'Choosing "Keep Local Changes" opens your local copy as is.' },
+    replace,
+    'Keep Local Changes'
+  );
+  return choice === replace;
 }
 
 /** Returns the folder under "Semantic Models" whose model.json has the given apiName, if any. */

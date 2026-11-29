@@ -110,7 +110,7 @@ export async function activate(context: vscode.ExtensionContext) {
 
   const updateModelDisposable = trackedCommand(
     'semanticLayer.updateModel',
-    async (...args: unknown[]) => { await updateModelCommand(args[0] as vscode.Uri); }
+    async (...args: unknown[]) => { await updateModelCommand(context, args[0] as vscode.Uri); }
   );
 
   const visualizeCompareERDDisposable = trackedCommand(
