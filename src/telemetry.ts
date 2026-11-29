@@ -5,17 +5,35 @@
  * For full license text, see the LICENSE file in the repo root
  */
 
-import { ExtensionContext } from 'vscode';
+import { env, ExtensionContext, UIKind } from 'vscode';
 import {
   ServiceProvider,
   ServiceType,
   TelemetryServiceInterface,
 } from '@salesforce/vscode-service-provider';
+import { LAUNCH_MODEL_ENV_KEY } from './commands/open-model-from-launch';
 
 const EXTENSION_NAME = 'Salesforce-Tableau-Semantics';
 
 let telemetryService: TelemetryServiceInterface | undefined;
 let extensionVersion = '0.0.0';
+
+export type LaunchSource = 'vibes' | 'local';
+
+/**
+ * Where the extension is running: Agentforce Vibes (the web IDE, or launched from Semantic Model
+ * Builder with a model in its launch context) or a local desktop VS Code.
+ */
+export function getLaunchSource(): LaunchSource {
+  if (process.env[LAUNCH_MODEL_ENV_KEY]?.trim() || env.uiKind === UIKind.Web) {
+    return 'vibes';
+  }
+  return 'local';
+}
+
+function withCommonProperties(properties?: Record<string, string>): Record<string, string> {
+  return { source: getLaunchSource(), appHost: env.appHost, ...properties };
+}
 
 export async function initTelemetry(context: ExtensionContext): Promise<void> {
   try {
@@ -44,7 +62,9 @@ export async function initTelemetry(context: ExtensionContext): Promise<void> {
 }
 
 export function sendActivationEvent(startTime: number): void {
-  telemetryService?.sendExtensionActivationEvent(startTime);
+  telemetryService?.sendExtensionActivationEvent(startTime, undefined, {
+    properties: withCommonProperties(),
+  });
 }
 
 export function sendDeactivationEvent(): void {
@@ -52,7 +72,11 @@ export function sendDeactivationEvent(): void {
 }
 
 export function sendCommandEvent(commandName: string, startTime?: number): void {
-  telemetryService?.sendCommandEvent(`${commandName}__v${extensionVersion}`, startTime);
+  telemetryService?.sendCommandEvent(
+    `${commandName}__v${extensionVersion}`,
+    startTime,
+    withCommonProperties()
+  );
 }
 
 export function sendException(name: string, message: string): void {
@@ -64,7 +88,7 @@ export function sendEventData(
   properties?: Record<string, string>,
   measurements?: Record<string, number>
 ): void {
-  telemetryService?.sendEventData(eventName, properties, measurements);
+  telemetryService?.sendEventData(eventName, withCommonProperties(properties), measurements);
 }
 
 export function disposeTelemetry(): void {
