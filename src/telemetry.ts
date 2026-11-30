@@ -11,7 +11,7 @@ import {
   ServiceType,
   TelemetryServiceInterface,
 } from '@salesforce/vscode-service-provider';
-import { LAUNCH_MODEL_ENV_KEY } from './commands/open-model-from-launch';
+import { getLaunchModelApiName } from './utils/launch-context';
 
 const EXTENSION_NAME = 'Salesforce-Tableau-Semantics';
 
@@ -25,7 +25,7 @@ export type LaunchSource = 'vibes' | 'local';
  * Builder with a model in its launch context) or a local desktop VS Code.
  */
 export function getLaunchSource(): LaunchSource {
-  if (process.env[LAUNCH_MODEL_ENV_KEY]?.trim() || env.uiKind === UIKind.Web) {
+  if (getLaunchModelApiName() || env.uiKind === UIKind.Web) {
     return 'vibes';
   }
   return 'local';

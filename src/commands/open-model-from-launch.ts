@@ -12,13 +12,8 @@ import { getOrgInfo, callSalesforceApi, SF_API_VERSION } from '../api';
 import { resolveModelFolder } from '../utils/model-folder';
 import { hashModelFolder, hasLocalChanges, recordSyncedHash } from '../utils/model-sync-state';
 import { writeModelFiles } from '../utils/write-model-files';
+import { getLaunchModelApiName } from '../utils/launch-context';
 import { sendCommandEvent, sendException } from '../telemetry';
-
-/**
- * Set by Agentforce Vibes when launched from Semantic Model Builder, via the launch URL's
- * base64 `instanceEnvironmentContext` param, e.g. {"TABLEAU_MODEL_ID":"Account_SDM"}.
- */
-export const LAUNCH_MODEL_ENV_KEY = 'TABLEAU_MODEL_ID';
 
 const EVENT_NAME = 'semanticLayer.openModelFromLaunch';
 const SEMANTIC_MODELS_FOLDER = 'Semantic Models';
@@ -31,7 +26,7 @@ const SEMANTIC_MODELS_FOLDER = 'Semantic Models';
  * asked before they are overwritten.
  */
 export async function openModelFromLaunchContext(context: vscode.ExtensionContext): Promise<void> {
-  const apiName = process.env[LAUNCH_MODEL_ENV_KEY]?.trim();
+  const apiName = getLaunchModelApiName();
   if (!apiName) {
     return;
   }
