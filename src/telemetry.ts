@@ -31,10 +31,6 @@ export function getLaunchSource(): LaunchSource {
   return 'local';
 }
 
-function withCommonProperties(properties?: Record<string, string>): Record<string, string> {
-  return { source: getLaunchSource(), appHost: env.appHost, ...properties };
-}
-
 export async function initTelemetry(context: ExtensionContext): Promise<void> {
   try {
     extensionVersion = context.extension.packageJSON.version ?? '0.0.0';
@@ -62,9 +58,7 @@ export async function initTelemetry(context: ExtensionContext): Promise<void> {
 }
 
 export function sendActivationEvent(startTime: number): void {
-  telemetryService?.sendExtensionActivationEvent(startTime, undefined, {
-    properties: withCommonProperties(),
-  });
+  telemetryService?.sendExtensionActivationEvent(startTime);
 }
 
 export function sendDeactivationEvent(): void {
@@ -73,9 +67,8 @@ export function sendDeactivationEvent(): void {
 
 export function sendCommandEvent(commandName: string, startTime?: number): void {
   telemetryService?.sendCommandEvent(
-    `${commandName}__v${extensionVersion}`,
-    startTime,
-    withCommonProperties()
+    `${commandName}__v${extensionVersion}__${getLaunchSource()}`,
+    startTime
   );
 }
 
@@ -88,7 +81,7 @@ export function sendEventData(
   properties?: Record<string, string>,
   measurements?: Record<string, number>
 ): void {
-  telemetryService?.sendEventData(eventName, withCommonProperties(properties), measurements);
+  telemetryService?.sendEventData(eventName, properties, measurements);
 }
 
 export function disposeTelemetry(): void {

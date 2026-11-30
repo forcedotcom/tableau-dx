@@ -100,12 +100,15 @@ async function openModel(context: vscode.ExtensionContext, modelFolderPath: stri
 }
 
 async function confirmReplace(apiName: string): Promise<boolean> {
-  const replace = 'Replace with Org Version';
+  const replace: vscode.MessageItem = { title: 'Replace with Org Version' };
+  // isCloseAffordance makes this button stand in for VS Code's built-in Cancel button,
+  // so Esc / the close button also keep local changes.
+  const keep: vscode.MessageItem = { title: 'Keep Local Changes', isCloseAffordance: true };
   const choice = await vscode.window.showWarningMessage(
     `You have local changes to semantic model "${apiName}" that are not deployed. Replace them with the org version?`,
     { modal: true, detail: 'Choosing "Keep Local Changes" opens your local copy as is.' },
     replace,
-    'Keep Local Changes'
+    keep
   );
   return choice === replace;
 }
