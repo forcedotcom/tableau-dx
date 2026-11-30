@@ -5,17 +5,31 @@
  * For full license text, see the LICENSE file in the repo root
  */
 
-import { ExtensionContext } from 'vscode';
+import { env, ExtensionContext, UIKind } from 'vscode';
 import {
   ServiceProvider,
   ServiceType,
   TelemetryServiceInterface,
 } from '@salesforce/vscode-service-provider';
+import { getLaunchModelApiName } from './utils/launch-context';
 
 const EXTENSION_NAME = 'Salesforce-Tableau-Semantics';
 
 let telemetryService: TelemetryServiceInterface | undefined;
 let extensionVersion = '0.0.0';
+
+export type LaunchSource = 'vibes' | 'local';
+
+/**
+ * Where the extension is running: Agentforce Vibes (the web IDE, or launched from Semantic Model
+ * Builder with a model in its launch context) or a local desktop VS Code.
+ */
+export function getLaunchSource(): LaunchSource {
+  if (getLaunchModelApiName() || env.uiKind === UIKind.Web) {
+    return 'vibes';
+  }
+  return 'local';
+}
 
 export async function initTelemetry(context: ExtensionContext): Promise<void> {
   try {
@@ -52,7 +66,10 @@ export function sendDeactivationEvent(): void {
 }
 
 export function sendCommandEvent(commandName: string, startTime?: number): void {
-  telemetryService?.sendCommandEvent(`${commandName}__v${extensionVersion}`, startTime);
+  telemetryService?.sendCommandEvent(
+    `${commandName}__v${extensionVersion}__${getLaunchSource()}`,
+    startTime
+  );
 }
 
 export function sendException(name: string, message: string): void {
