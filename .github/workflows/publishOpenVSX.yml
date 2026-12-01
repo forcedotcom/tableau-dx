@@ -23,8 +23,12 @@ jobs:
   publish:
     needs: ['prepare-environment']
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # ovsx exchanges this job's OIDC ID token for a short-lived Open VSX publishing token
+      # (--trusted-publishing below) -- without this, there is no token to exchange.
+      id-token: write
     env:
-      OVSX_PAT: ${{ secrets.IDEE_OVSX_PAT }}
       PUBLISH_VERSION: ${{ needs.prepare-environment.outputs.RELEASE_VERSION }}
     steps:
       - name: Checkout
@@ -39,4 +43,4 @@ jobs:
       - name: Package extension
         run: npx vsce package -o ./Salesforce-Tableau-Semantics-${{ env.PUBLISH_VERSION }}.vsix
       - name: Publish to Open VSX Registry
-        run: npx ovsx publish ./Salesforce-Tableau-Semantics-${{ env.PUBLISH_VERSION }}.vsix --skip-duplicate -p "${{ env.OVSX_PAT }}"
+        run: npx ovsx publish ./Salesforce-Tableau-Semantics-${{ env.PUBLISH_VERSION }}.vsix --skip-duplicate --trusted-publishing
