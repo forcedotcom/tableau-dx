@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-- Added opening a semantic model when launched from Semantic Model Builder's "Agentforce Vibes" button (`TABLEAU_MODEL_ID` launch context): the model is pulled from the org on every launch and its ERD opened; if the local copy was changed since it was last pulled or deployed, the user is asked before it is replaced
+- Added opening a semantic model when launched from Semantic Model Builder's "Agentforce Vibes" button (`TABLEAU_MODEL_ID` launch context): the model is pulled from the org on every launch and revealed in the Explorer; if the local copy was changed since it was last pulled or deployed, the user is asked before it is replaced
 - ERD (V2) now reuses the existing panel for a model instead of opening a duplicate tab
 
 ## 0.0.23 - 2026-07-21

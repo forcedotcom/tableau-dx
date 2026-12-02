@@ -20,7 +20,7 @@ const SEMANTIC_MODELS_FOLDER = 'Semantic Models';
 
 /**
  * If the workspace was launched with a model API name, pull that model from the org into
- * "Semantic Models/<label>" and open its ERD. The org is the source of truth and is pulled on
+ * "Semantic Models/<label>" and reveal it in the Explorer. The org is the source of truth and is pulled on
  * every launch. The env var persists for the life of the workspace, so this also runs on window
  * reloads; if the local files were changed since they were last pulled or deployed, the user is
  * asked before they are overwritten.
@@ -44,7 +44,7 @@ export async function openModelFromLaunchContext(context: vscode.ExtensionContex
     // Refresh from the org on every launch, unless the local copy has changed since our last
     // pull or deploy and the user chooses to keep it.
     if (existingFolder && hasLocalChanges(context, apiName, existingFolder) && !(await confirmReplace(apiName))) {
-      await openModel(context, existingFolder);
+      await openModel(existingFolder);
       sendCommandEvent(EVENT_NAME, startTime);
       return;
     }
@@ -53,7 +53,7 @@ export async function openModelFromLaunchContext(context: vscode.ExtensionContex
     // its folder name, so there is never a second folder.
     const modelFolderPath = await pullModel(semanticModelsFolder, apiName, existingFolder);
     await recordSyncedHash(context, apiName, hashModelFolder(modelFolderPath));
-    await openModel(context, modelFolderPath);
+    await openModel(modelFolderPath);
     sendCommandEvent(EVENT_NAME, startTime);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
@@ -88,10 +88,9 @@ async function pullModel(semanticModelsFolder: string, apiName: string, targetFo
   );
 }
 
-async function openModel(context: vscode.ExtensionContext, modelFolderPath: string): Promise<void> {
+async function openModel(modelFolderPath: string): Promise<void> {
   const modelJsonUri = vscode.Uri.file(path.join(modelFolderPath, 'model.json'));
   await vscode.commands.executeCommand('revealInExplorer', modelJsonUri);
-  await vscode.commands.executeCommand('semanticLayer.visualizeLocalERDV2', modelJsonUri);
 }
 
 async function confirmReplace(apiName: string): Promise<boolean> {
