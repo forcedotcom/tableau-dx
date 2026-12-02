@@ -230,7 +230,7 @@ export function initErd(root: HTMLElement, data: ErdData, embeddedMode: boolean 
   interactionModule.setupEventListeners();
 
   // ── Static DOM initialization ─────────────────────────────────────────────
-  const viewSuffixInit = ctx.isCompareMode ? ' - Compare (Local vs Remote)' : ' - ERD V2';
+  const viewSuffixInit = ctx.isCompareMode ? ' - Compare (Local vs Remote)' : ' - Model Canvas';
   const headerTitleEl = root.querySelector('#headerTitle') as HTMLElement | null;
   if (headerTitleEl) headerTitleEl.textContent = ctx.modelLabel + viewSuffixInit;
 
@@ -341,7 +341,7 @@ export function initErd(root: HTMLElement, data: ErdData, embeddedMode: boolean 
       historyModule.applyNewModelData(msg.modelUI, false);
       historyModule.updateCommitCardStates();
       const headerEl2 = root.querySelector('#headerTitle') as HTMLElement | null;
-      if (headerEl2) headerEl2.textContent = ctx.modelLabel + (msg.commitHash === 'CURRENT' ? ' - ERD V2' : ' @ ' + msg.commitHash.substring(0, 7));
+      if (headerEl2) headerEl2.textContent = ctx.modelLabel + (msg.commitHash === 'CURRENT' ? ' - Model Canvas' : ' @ ' + msg.commitHash.substring(0, 7));
     } else if (msg.command === 'compareLoaded') {
       ctx.historyLoading = false;
       historyModule.showErdLoading(false);

@@ -139,7 +139,7 @@ function showERDV2Panel(
   }
 
   const { panel, resources } = createWebviewPanel(
-    context, 'semanticERDV2', `ERD V2: ${modelUI.model.label}`, vscode.ViewColumn.One
+    context, 'semanticERDV2', `Model Canvas: ${modelUI.model.label}`, vscode.ViewColumn.One
   );
 
   openPanels.set(panelKey, panel);
@@ -153,7 +153,7 @@ function showERDV2Panel(
 
   const rawModel = loadSemanticModelFiles(folderPath);
 
-  const outputChannel = vscode.window.createOutputChannel('Semantic Layer ERD V2');
+  const outputChannel = vscode.window.createOutputChannel('Semantic Layer Model Canvas');
   const positionStorage = new FilePositionStorage(folderPath);
 
   panel.webview.onDidReceiveMessage(

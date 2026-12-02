@@ -527,7 +527,7 @@ export function createLvErdModule(ctx: ErdContext): LvErdModule {
       ctx.currentView = 'top';
       const backBtn = ctx.root.querySelector('#backBtn') as HTMLElement | null;
       if (backBtn) backBtn.style.display = 'none';
-      const exitViewSuffix = ctx.isCompareMode ? ' - Compare (Local vs Remote)' : (ctx.layoutMode === 'grid' ? ' - Grid View' : ' - ERD V2');
+      const exitViewSuffix = ctx.isCompareMode ? ' - Compare (Local vs Remote)' : (ctx.layoutMode === 'grid' ? ' - Grid View' : ' - Model Canvas');
       const headerTitle = ctx.root.querySelector('#headerTitle') as HTMLElement | null;
       if (headerTitle) headerTitle.textContent = ctx.modelLabel + exitViewSuffix;
       if (ctx.embeddedMode) {
