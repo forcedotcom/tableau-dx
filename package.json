@@ -65,7 +65,7 @@
       },
       {
         "command": "semanticLayer.visualizeLocalERDV2",
-        "title": "Tableau Semantic: Visualize Local ERD"
+        "title": "Tableau Semantic: Visualize Local Model Canvas"
       },
       {
         "command": "semanticLayer.clearPositionCache",

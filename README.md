@@ -23,7 +23,7 @@ This extension requires a connection to a Salesforce org with **Data Cloud** ena
 |---|--------|-----|
 | **Retrieve** | Pull a semantic model from your org into structured JSON files. | Right-click a folder → *Retrieve Model to Folder* |
 | **Deploy** | Push local changes back to the org with a full payload review. | Right-click `model.json` → *Deploy Model* |
-| **Visualize** | Interactive ERD of data objects, logical views, and joins. Click nodes for details. | Right-click `model.json` → *Visualize Local ERD* |
+| **Visualize** | Interactive ERD of data objects, logical views, and joins. Click nodes for details. | Right-click `model.json` → *Visualize Local Model Canvas* |
 | **Compare** | See additions, deletions, and modifications between local and remote. | Right-click `model.json` → *Visualize and Compare* |
 | **Test** | Run semantic queries using local model definitions before deploying. | Right-click `model.json` → *Test Model* |
 | **History** | Git-powered version timeline — compare any two commits side by side. | Right-click `model.json` → *View Model History* |
@@ -44,7 +44,7 @@ This extension requires a connection to a Salesforce org with **Data Cloud** ena
 2. **List models** — Command Palette → `Tableau Semantic: List Models`.
 3. **Retrieve** — right-click a workspace folder → `Tableau Semantic: Retrieve Model to Folder`.
 4. **Edit** — modify the JSON files with VS Code's built-in IntelliSense.
-5. **Visualize** — right-click `model.json` → `Visualize Local ERD`.
+5. **Visualize** — right-click `model.json` → `Visualize Local Model Canvas`.
 6. **Deploy** — right-click `model.json` → `Deploy Model`.
 
 ---
@@ -61,7 +61,7 @@ This extension requires a connection to a Salesforce org with **Data Cloud** ena
 2. **List models** — `Tableau Semantic: List Models` shows all semantic models in the connected org.
 3. **Retrieve a model** — right-click a workspace folder → **Retrieve Model to Folder**. The model is exported as a set of JSON files.
 4. **Edit locally** — modify any of the JSON entity files (data objects, calculated fields, relationships, etc.) using VS Code's built-in JSON editing, IntelliSense, and formatting.
-5. **Visualize** — right-click `model.json` → **Visualize Local ERD** to see an interactive entity-relationship diagram.
+5. **Visualize** — right-click `model.json` → **Visualize Local Model Canvas** to see an interactive entity-relationship diagram.
 6. **Compare** — right-click `model.json` → **Visualize and Compare Local to Remote** to see what changed between your local files and the remote org.
 7. **Test** — right-click `model.json` → **Test Model** to run semantic queries against the org using your local model definition (including un-deployed changes).
 8. **Deploy** — right-click `model.json` → **Deploy Model** to push your local changes to the org. The extension shows the full payload for review before sending.
@@ -134,7 +134,7 @@ All commands are available from the Command Palette (`Cmd+Shift+P` / `Ctrl+Shift
 | **List Models** | — | Fetch and display all semantic models in the org. Supports a default filter via settings. |
 | **Retrieve Model to Folder** | Right-click a `Semantic Models` folder | Export a semantic model from the org into structured JSON files in the selected folder. |
 | **Deploy Model** | Right-click `model.json` | Push local model changes back to the org. Shows a confirmation dialog and payload preview. |
-| **Visualize Local ERD** | Right-click `model.json` | Open an interactive entity-relationship diagram of the local model. Click nodes to see field details, click edges to see relationship info. |
+| **Visualize Local Model Canvas** | Right-click `model.json` | Open an interactive entity-relationship diagram of the local model. Click nodes to see field details, click edges to see relationship info. |
 | **Visualize and Compare Local to Remote** | Right-click `model.json` | Side-by-side ERD comparison highlighting differences between local files and the remote org. |
 | **View Model History** | Right-click `model.json` or a folder | Browse Git commit history for the model and compare any two versions. |
 | **Test Model** | Right-click `model.json` | Run semantic queries against the org using the local model definition. Useful for testing un-deployed changes. |

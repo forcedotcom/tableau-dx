@@ -297,7 +297,7 @@ export function createRenderModule(ctx: ErdContext): RenderModule {
     if (backBtn) backBtn.style.display = 'none';
     const ddLegend = ctx.root.querySelector('#drilldownLegendSection') as HTMLElement | null;
     if (ddLegend) ddLegend.style.display = 'none';
-    const viewSuffix = ctx.isCompareMode ? ' - Compare (Local vs Remote)' : (ctx.layoutMode === 'grid' ? ' - Grid View' : ' - ERD V2');
+    const viewSuffix = ctx.isCompareMode ? ' - Compare (Local vs Remote)' : (ctx.layoutMode === 'grid' ? ' - Grid View' : ' - Model Canvas');
     const titleEl = ctx.root.querySelector('#headerTitle') as HTMLElement | null;
     if (titleEl) titleEl.textContent = ctx.modelLabel + viewSuffix;
     const topStats = ctx.root.querySelector('#topStats') as HTMLElement | null;

@@ -786,7 +786,7 @@ export function createDrilldownModule(ctx: ErdContext): DrilldownModule {
       if (backBtn) backBtn.style.display = 'none';
       const ddLegendExit = ctx.root.querySelector('#drilldownLegendSection') as HTMLElement | null;
       if (ddLegendExit) ddLegendExit.style.display = 'none';
-      const exitViewSuffix = ctx.isCompareMode ? ' - Compare (Local vs Remote)' : (ctx.layoutMode === 'grid' ? ' - Grid View' : ' - ERD V2');
+      const exitViewSuffix = ctx.isCompareMode ? ' - Compare (Local vs Remote)' : (ctx.layoutMode === 'grid' ? ' - Grid View' : ' - Model Canvas');
       const headerTitle = ctx.root.querySelector('#headerTitle') as HTMLElement | null;
       if (headerTitle) headerTitle.textContent = ctx.modelLabel + exitViewSuffix;
 

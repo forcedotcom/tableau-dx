@@ -2258,7 +2258,7 @@ export function initErd(root, data, embeddedMode) {
       root.querySelector('#backBtn').style.display = 'none';
       var ddLegend = root.querySelector('#drilldownLegendSection');
       if (ddLegend) ddLegend.style.display = 'none';
-      var viewSuffix = isCompareMode ? ' - Compare (Local vs Remote)' : (layoutMode === 'grid' ? ' - Grid View' : ' - ERD V2');
+      var viewSuffix = isCompareMode ? ' - Compare (Local vs Remote)' : (layoutMode === 'grid' ? ' - Grid View' : ' - Model Canvas');
       root.querySelector('#headerTitle').textContent = modelLabel + viewSuffix;
       root.querySelector('#topStats').style.display = 'flex';
 
@@ -3402,7 +3402,7 @@ export function initErd(root, data, embeddedMode) {
         root.querySelector('#backBtn').style.display = 'none';
         var ddLegendExit = root.querySelector('#drilldownLegendSection');
         if (ddLegendExit) ddLegendExit.style.display = 'none';
-        var exitViewSuffix = isCompareMode ? ' - Compare (Local vs Remote)' : (layoutMode === 'grid' ? ' - Grid View' : ' - ERD V2');
+        var exitViewSuffix = isCompareMode ? ' - Compare (Local vs Remote)' : (layoutMode === 'grid' ? ' - Grid View' : ' - Model Canvas');
         root.querySelector('#headerTitle').textContent = modelLabel + exitViewSuffix;
         hideEmbeddedBackBtn();
         root.querySelector('#topStats').style.display = 'flex';
@@ -4484,7 +4484,7 @@ export function initErd(root, data, embeddedMode) {
 
     // --- Static DOM initialization (values previously injected via template literals) ---
     // Header title
-    var viewSuffixInit = isCompareMode ? ' - Compare (Local vs Remote)' : ' - ERD V2';
+    var viewSuffixInit = isCompareMode ? ' - Compare (Local vs Remote)' : ' - Model Canvas';
     var headerTitleEl = root.querySelector('#headerTitle');
     if (headerTitleEl) headerTitleEl.textContent = modelLabel + viewSuffixInit;
 
@@ -4884,7 +4884,7 @@ export function initErd(root, data, embeddedMode) {
         showErdLoading(false);
         applyNewModelData(msg.modelUI, false);
         updateCommitCardStates();
-        root.querySelector('#headerTitle').textContent = modelLabel + (msg.commitHash === 'CURRENT' ? ' - ERD V2' : ' @ ' + msg.commitHash.substring(0, 7));
+        root.querySelector('#headerTitle').textContent = modelLabel + (msg.commitHash === 'CURRENT' ? ' - Model Canvas' : ' @ ' + msg.commitHash.substring(0, 7));
       } else if (msg.command === 'compareLoaded') {
         historyLoading = false;
         showErdLoading(false);
