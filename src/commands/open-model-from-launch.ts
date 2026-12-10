@@ -20,7 +20,7 @@ const SEMANTIC_MODELS_FOLDER = 'Semantic Models';
 
 /**
  * If the workspace was launched with a model API name, pull that model from the org into
- * "Semantic Models/<label>" and reveal it in the Explorer. The org is the source of truth and is pulled on
+ * "Semantic Models/<label>", reveal it in the Explorer, and open its model.json. The org is the source of truth and is pulled on
  * every launch. The env var persists for the life of the workspace, so this also runs on window
  * reloads; if the local files were changed since they were last pulled or deployed, the user is
  * asked before they are overwritten.
@@ -91,16 +91,21 @@ async function pullModel(semanticModelsFolder: string, apiName: string, targetFo
 async function openModel(modelFolderPath: string): Promise<void> {
   const modelJsonUri = vscode.Uri.file(path.join(modelFolderPath, 'model.json'));
   await vscode.commands.executeCommand('revealInExplorer', modelJsonUri);
+  await vscode.window.showTextDocument(modelJsonUri, { preview: false });
 }
 
 async function confirmReplace(apiName: string): Promise<boolean> {
-  const replace: vscode.MessageItem = { title: 'Replace with Org Version' };
+  const replace: vscode.MessageItem = { title: 'Replace' };
   // isCloseAffordance makes this button stand in for VS Code's built-in Cancel button,
   // so Esc / the close button also keep local changes.
   const keep: vscode.MessageItem = { title: 'Keep Local Changes', isCloseAffordance: true };
   const choice = await vscode.window.showWarningMessage(
-    `You have local changes to semantic model "${apiName}" that are not deployed. Replace them with the org version?`,
-    { modal: true, detail: 'Choosing "Keep Local Changes" opens your local copy as is.' },
+    `Replace local changes to “${apiName}” with the org version?`,
+    {
+      modal: true,
+      detail:
+        'Undeployed changes are discarded, and the copy from your org opens. Keep Local Changes leaves your local edits unchanged.',
+    },
     replace,
     keep
   );

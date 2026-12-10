@@ -65,10 +65,14 @@ export function sendDeactivationEvent(): void {
   telemetryService?.sendExtensionDeactivationEvent();
 }
 
+/** PFT eventName per action (e.g. `semanticLayer.publishModel` → `publishModel`) for PDP dashboards. */
+const toPftEventName = (commandName: string): string => commandName.replace(/^semanticLayer\./, '');
+
 export function sendCommandEvent(commandName: string, startTime?: number): void {
   telemetryService?.sendCommandEvent(
     `${commandName}__v${extensionVersion}__${getLaunchSource()}`,
-    startTime
+    startTime,
+    { pftEventName: toPftEventName(commandName) }
   );
 }
 
