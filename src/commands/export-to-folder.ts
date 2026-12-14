@@ -9,7 +9,7 @@ import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
 import { getOrgInfo, callSalesforceApi, SF_API_VERSION } from '../api';
-import { SemanticModelsResponse } from '../types';
+import { SemanticModel, SemanticModelsResponse } from '../types';
 import { saveOrgInfo } from '../utils/org-info-storage';
 import { resolveModelFolder, resolveSemanticModelsFolder } from '../utils/model-folder';
 
@@ -48,22 +48,13 @@ export async function exportToFolderCommand(uri: vscode.Uri) {
       return;
     }
 
-    const modelItems = models.map(m => ({
-      label: m.label,
-      description: m.apiName,
-      model: m
-    }));
+    // With a default filter applied, the first page can't hold every model in the org.
+    const allModelsLoaded = !modelsResponse?.nextPageUrl && !queryParams.searchTerm;
+    const model = await pickModelWithServerSearch(instanceUrl, accessToken, models, allModelsLoaded);
 
-    const selected = await vscode.window.showQuickPick(modelItems, {
-      placeHolder: 'Select a semantic model to export',
-      title: 'Export Semantic Model'
-    });
-
-    if (!selected) {
+    if (!model) {
       return;
     }
-
-    const model = selected.model;
 
     let folderPath: string;
     
@@ -215,6 +206,112 @@ export async function exportToFolderCommand(uri: vscode.Uri) {
     const message = error instanceof Error ? error.message : 'Unknown error';
     vscode.window.showErrorMessage(`Failed to export semantic models: ${message}`);
   }
+}
+
+const SEARCH_DEBOUNCE_MS = 400;
+
+type ModelPickItem = vscode.QuickPickItem & { model: SemanticModel };
+
+function toPickItems(models: SemanticModel[]): ModelPickItem[] {
+  return models.map(m => ({ label: m.label, description: m.apiName, model: m }));
+}
+
+/**
+ * Shows a QuickPick seeded with the first page of models.
+ *
+ * If that page already holds every model in the org (`nextPageUrl` is null),
+ * filtering is local only and no extra requests are made.
+ *
+ * Otherwise, when the user stops typing, the typed text is sent to the server
+ * as `searchTerm`. The results are added to the current list (skipping
+ * duplicates) instead of replacing it, so matches already on screen stay put.
+ * Clearing the input restores the initial list.
+ */
+function pickModelWithServerSearch(
+  instanceUrl: string,
+  accessToken: string,
+  initialModels: SemanticModel[],
+  allModelsLoaded: boolean
+): Promise<SemanticModel | undefined> {
+  return new Promise(resolve => {
+    const qp = vscode.window.createQuickPick<ModelPickItem>();
+    qp.title = 'Export Semantic Model';
+    qp.placeholder = allModelsLoaded
+      ? 'Select a semantic model to export'
+      : 'Select a semantic model to export (type to search the org)';
+    qp.matchOnDescription = true;
+    const initialItems = toPickItems(initialModels);
+    qp.items = initialItems;
+
+    if (allModelsLoaded) {
+      // The first page has every model, so a server search can't find anything new.
+      qp.onDidAccept(() => {
+        resolve(qp.selectedItems[0]?.model);
+        qp.hide();
+      });
+      qp.onDidHide(() => {
+        resolve(undefined);
+        qp.dispose();
+      });
+      qp.show();
+      return;
+    }
+
+    let debounceTimer: NodeJS.Timeout | undefined;
+    // Incremented per search so responses for stale search terms are ignored.
+    let requestSeq = 0;
+    let settled = false;
+
+    const finish = (result: SemanticModel | undefined) => {
+      if (settled) { return; }
+      settled = true;
+      if (debounceTimer) { clearTimeout(debounceTimer); }
+      resolve(result);
+      qp.dispose();
+    };
+
+    qp.onDidChangeValue(value => {
+      if (debounceTimer) { clearTimeout(debounceTimer); }
+      const term = value.trim();
+
+      if (!term) {
+        requestSeq++;
+        qp.busy = false;
+        qp.items = initialItems;
+        return;
+      }
+
+      debounceTimer = setTimeout(async () => {
+        const seq = ++requestSeq;
+        qp.busy = true;
+        try {
+          const response = await callSalesforceApi(
+            instanceUrl,
+            accessToken,
+            `/services/data/${SF_API_VERSION}/ssot/semantic/models`,
+            { searchTerm: term }
+          ) as SemanticModelsResponse;
+          if (seq !== requestSeq || settled) { return; }
+          // Add only models not already listed, so on-screen items don't disappear or move.
+          const listed = new Set(qp.items.map(i => i.model.apiName));
+          const added = toPickItems((response?.items ?? []).filter(m => !listed.has(m.apiName)));
+          if (added.length > 0) {
+            qp.items = [...qp.items, ...added];
+          }
+        } catch (error) {
+          if (seq !== requestSeq || settled) { return; }
+          const message = error instanceof Error ? error.message : 'Unknown error';
+          vscode.window.showErrorMessage(`Failed to search semantic models: ${message}`);
+        } finally {
+          if (seq === requestSeq && !settled) { qp.busy = false; }
+        }
+      }, SEARCH_DEBOUNCE_MS);
+    });
+
+    qp.onDidAccept(() => finish(qp.selectedItems[0]?.model));
+    qp.onDidHide(() => finish(undefined));
+    qp.show();
+  });
 }
 
 function decodeHtmlEntities(str: string): string {
