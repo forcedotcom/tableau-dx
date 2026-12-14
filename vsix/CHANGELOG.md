@@ -1,8 +1,13 @@
 # Changelog
 
 ## Unreleased
+
+## 0.0.25 - 2026-12-14
 - Added opening a semantic model when launched from Semantic Model Builder's "Agentforce Vibes" button (`TABLEAU_MODEL_ID` launch context): the model is pulled from the org on every launch and revealed in the Explorer with its `model.json` opened; if the local copy was changed since it was last pulled or deployed, the user is asked before it is replaced
 - ERD (V2) now reuses the existing panel for a model instead of opening a duplicate tab
+- Renamed the ERD (V2) view to Model Canvas, and the "Visualize Local ERD" command to "Visualize Local Model Canvas"
+- Added launch source (Agentforce Vibes or local) and a stable PFT event name to telemetry events
+- Fixed model search in the model picker: orgs whose models all fit on the first page filter instantly, and larger orgs keep local matches on screen while extra results from the server are added below
 
 ## 0.0.23 - 2026-07-21
 - Fixed Deploy Model dropping external connections: `externalConnections` is now sent in the payload for PDS models
