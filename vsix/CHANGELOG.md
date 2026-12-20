@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+## 0.0.26 - 2026-12-20
+- Fixed the welcome README preview showing "README.md cannot be found" on Linux (e.g. the Agentforce Vibes IDE): it now opens the packaged `readme.md`
+
 ## 0.0.25 - 2026-12-14
 - Added opening a semantic model when launched from Semantic Model Builder's "Agentforce Vibes" button (`TABLEAU_MODEL_ID` launch context): the model is pulled from the org on every launch and revealed in the Explorer with its `model.json` opened; if the local copy was changed since it was last pulled or deployed, the user is asked before it is replaced
 - ERD (V2) now reuses the existing panel for a model instead of opening a duplicate tab
