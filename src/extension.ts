@@ -59,11 +59,17 @@ export async function activate(context: vscode.ExtensionContext) {
 
   if (!context.globalState.get<boolean>(welcomeKey)) {
     context.globalState.update(welcomeKey, true);
-    const readmePath = path.join(context.extensionPath, 'README.md');
-    const readmeUri = vscode.Uri.file(readmePath);
-    vscode.commands.executeCommand('markdown.showPreview', readmeUri).then(undefined, () => {
-      vscode.commands.executeCommand('vscode.open', readmeUri);
-    });
+    // vsce packages the README as lowercase `readme.md`; check both so this works on
+    // case-sensitive filesystems (Linux) as well as in local dev (README.md).
+    const readmePath = ['readme.md', 'README.md']
+      .map((name) => path.join(context.extensionPath, name))
+      .find((p) => fs.existsSync(p));
+    if (readmePath) {
+      const readmeUri = vscode.Uri.file(readmePath);
+      vscode.commands.executeCommand('markdown.showPreview', readmeUri).then(undefined, () => {
+        vscode.commands.executeCommand('vscode.open', readmeUri);
+      });
+    }
   }
 
   const workspaceRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
